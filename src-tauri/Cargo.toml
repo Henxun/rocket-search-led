@@ -1,0 +1,41 @@
+[package]
+name = "rocket-search-led"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "rocket_search_led_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-log = "2"
+log = "0.4"
+
+[profile.release]
+# 关键优化：牺牲编译速度换取内存和二进制大小
+codegen-units = 1  # 合并代码生成单元，减少内存碎片
+lto = "thin"       # 使用 ThinLTO，平衡链接速度与内存 (如果内存极度紧张，可设为 false 或 "off")
+opt-level = "z"    # 优化大小，同时也能减少内存占用 (也可用 "s")
+strip = true       # 剥离符号，减小二进制体积
+panic = "abort"    # 移除 panic 展开逻辑，减小体积
+
+[profile.dev]
+# 针对开发环境的优化，加快编译速度并减少内存
+incremental = true
+# 可以为依赖项设置不同的优化级别，在速度和内存之间取得平衡 [citation:9]
+[profile.dev.package."*"]
+opt-level = 1   # 对依赖进行轻度优化，有时能减少内存并加快链接
